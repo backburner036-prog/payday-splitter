@@ -13,10 +13,10 @@ Event page: https://dorahacks.io/hackathon/reactive-omni-buildathon/detail
   - PaydayReactive (Reactive Lasna 5318007): `0x9d5b6a0f23203eca39be9756a536b05946cc792c`
 - [x] Tx hashes, full loop (0.01 ETH payday, split 50/30/20 exact, ~2 s)
   - `plan_tx` (setPlan 50/30/20): `0x38b74e5925396de2da236b56513b00d2e298c315a88b3bbbd5ca73c0c58b0b13`
-  - `payday_tx` (origin event, Unichain block 69105426): `0x0fb89e289422259fdc03267c1d6a9dfefeeadb058fb37aea7a418b0c2faeddee`
+  - `payday_tx` (origin event, Unichain block 69106258): `0x0fb89e289422259fdc03267c1d6a9dfefeeadb058fb37aea7a418b0c2faeddee`
   - reactive tx on Lasna (react, block 9538801): `0xd47231d9725f3f387707505488748535d8056afb6e4a9a9590bd6488b29eaf00`
-  - `callback_split_tx` (PaydaySplit event, Unichain block 69105428): `0x02880daafeffa4300a40d256ce7355c9e722d8e924b4562577d60f170de2cc9a`
-- [ ] Demo video < 3 min: `docs/demo.mp4` (in progress — video lane)
+  - `callback_split_tx` (PaydaySplit event, Unichain block 69106260): `0x02880daafeffa4300a40d256ce7355c9e722d8e924b4562577d60f170de2cc9a`
+- [x] Demo video < 3 min: `docs/demo.mp4` (171 detik / 2:51, 1280×720, 1,69 MB, SHA-256 `dbf7474e9f96d47ee87aacb369a90231e8a702d34d665cd402a1dcac7c8ca5a4`, 6/6 shot, screenshot explorer asli)
 
 ## Live demo — proof (verified on-chain 29 Nov 2026, independently re-checked by the coordinator with `cast`)
 
