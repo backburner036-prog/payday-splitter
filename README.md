@@ -15,12 +15,12 @@ You (Unichain Sepolia)          Reactive Lasna (5318007)        PaydaySplitter (
 ─────────────────────           ────────────────────────        ─────────────────────────
 setPlan(savings, bills,
   fun, 50/30/20)
-payday() 0.05 ETH ──►
+payday() 0.01 ETH ──►
   PaydayReceived event ─────►  PaydayReactive.react()
                                requests callback ─────►  splitPayday()
-                                                         0.025 → savings
-                                                         0.015 → bills
-                                                         0.010 → fun
+                                                         0.005 → savings
+                                                         0.003 → bills
+                                                         0.002 → fun
 ```
 
 1. **Set a plan once** — three beneficiary addresses + shares (basis points,
@@ -33,17 +33,38 @@ payday() 0.05 ETH ──►
    `splitPayday()`, which pays the three beneficiaries. Dust below 0.001 ETH
    is ignored (on both sides), and integer-division remainder goes to fun.
 
-## Contracts
+## Contracts (deployed + verified live 29 Nov 2026)
 
 | Contract | Chain | Address |
 |---|---|---|
-| `PaydaySplitter` | Unichain Sepolia (1301) | _TBD after deploy — see `deployments.json`_ |
-| `PaydayReactive` | Reactive Lasna (5318007) | _TBD after deploy — see `deployments.json`_ |
+| `PaydaySplitter` | Unichain Sepolia (1301) | `0xf20756b8a3d7ffeb14f86e9f5aeb2fa2fb10363e` |
+| `PaydayReactive` | Reactive Lasna (5318007) | `0x9d5b6a0f23203eca39be9756a536b05946cc792c` |
 
 - Origin event topic0: `PaydayReceived(address,uint256,uint256)` →
   `0x026ea514fc5e4e223bbdaf9d66e602619ec85302d4740f05480dc01bb7eec65c`
-- Callback proxy (Unichain Sepolia): `0x9299472A6399Fd1027ebF067571Eb3e3D7837FC4`
+- Callback proxy (Unichain Sepolia): `0x775c9B990ADe401060B78D0e98684eEf8d2466C1`
+  (rotated Nov 2026 — the old `0x9299…` proxy no longer routes callbacks;
+  contracts deployed against the old proxy fail with `NotCallbackProxy`)
 - Callback gas limit: 500,000 (minimum is 100,000)
+
+## Live demo — verified on-chain 29 Nov 2026
+
+One payday of **0.01 ETH**, split **50/30/20** exactly (0.005 / 0.003 / 0.002
+ETH), payday → callback in ~2 seconds. All receipts `status = 1`.
+
+| Step | Tx hash |
+|---|---|
+| `setPlan` 50/30/20 | `0x38b74e5925396de2da236b56513b00d2e298c315a88b3bbbd5ca73c0c58b0b13` |
+| `payday` 0.01 ETH (Unichain, block 69105426) | `0x0fb89e289422259fdc03267c1d6a9dfefeeadb058fb37aea7a418b0c2faeddee` |
+| `react` (Lasna, block 9538801) | `0xd47231d9725f3f387707505488748535d8056afb6e4a9a9590bd6488b29eaf00` |
+| callback `splitPayday` (Unichain, block 69105428) | `0x02880daafeffa4300a40d256ce7355c9e722d8e924b4562577d60f170de2cc9a` |
+
+- Splitter: https://sepolia.uniscan.xyz/address/0xf20756b8a3d7ffeb14f86e9f5aeb2fa2fb10363e
+- Reactive: https://lasna.reactscan.net/address/0x9d5b6a0f23203eca39be9756a536b05946cc792c
+- After the split: `pending = 0`, `totalSplits = 1`, `totalSplit = 0.01 ETH`;
+  bills `0xa454…DdF` = 0.003 ETH, fun `0xCD15…7cE` = 0.002 ETH.
+- Callback fees are paid from reserves (`depositTo` on the proxy), not from
+  the splitter's balance — see `script/deploy.sh`.
 
 ## Project layout
 
