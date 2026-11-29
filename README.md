@@ -55,9 +55,9 @@ ETH), payday → callback in ~2 seconds. All receipts `status = 1`.
 | Step | Tx hash |
 |---|---|
 | `setPlan` 50/30/20 | `0x38b74e5925396de2da236b56513b00d2e298c315a88b3bbbd5ca73c0c58b0b13` |
-| `payday` 0.01 ETH (Unichain, block 69105426) | `0x0fb89e289422259fdc03267c1d6a9dfefeeadb058fb37aea7a418b0c2faeddee` |
+| `payday` 0.01 ETH (Unichain, block 69106258) | `0x0fb89e289422259fdc03267c1d6a9dfefeeadb058fb37aea7a418b0c2faeddee` |
 | `react` (Lasna, block 9538801) | `0xd47231d9725f3f387707505488748535d8056afb6e4a9a9590bd6488b29eaf00` |
-| callback `splitPayday` (Unichain, block 69105428) | `0x02880daafeffa4300a40d256ce7355c9e722d8e924b4562577d60f170de2cc9a` |
+| callback `splitPayday` (Unichain, block 69106260) | `0x02880daafeffa4300a40d256ce7355c9e722d8e924b4562577d60f170de2cc9a` |
 
 - Splitter: https://sepolia.uniscan.xyz/address/0xf20756b8a3d7ffeb14f86e9f5aeb2fa2fb10363e
 - Reactive: https://lasna.reactscan.net/address/0x9d5b6a0f23203eca39be9756a536b05946cc792c
