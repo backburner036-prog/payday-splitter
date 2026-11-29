@@ -15,7 +15,7 @@
 set -euo pipefail
 
 export PATH="$HOME/.foundry/bin:$PATH"
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 # shellcheck disable=SC1091
 source .env
@@ -26,7 +26,7 @@ UNI_RPC="https://sepolia.unichain.org"
 LASNA_RPC="https://lasna-rpc.rnk.dev/"
 UNI_CHAIN=1301
 LASNA_CHAIN=5318007
-CALLBACK_PROXY="0x9299472A6399Fd1027ebF067571Eb3e3D7837FC4" # Unichain Sepolia
+CALLBACK_PROXY="0x775c9B990ADe401060B78D0e98684eEf8d2466C1" # Unichain Sepolia (ROTATED after 23 Nov; old 0x9299... no longer used by relay — verified live 29 Nov: callbacks arrive via this proxy, old-proxy splitter reverts NotCallbackProxy)
 TOPIC0="0x026ea514fc5e4e223bbdaf9d66e602619ec85302d4740f05480dc01bb7eec65c" # PaydayReceived
 CALLBACK_GAS_LIMIT=500000
 MIN_PAYDAY_WEI=1000000000000000 # 0.001 ether
@@ -40,8 +40,8 @@ echo "Lasna lREACT:     $(cast balance "$DEPLOYER_ADDR" --rpc-url "$LASNA_RPC") 
 echo "== 1. Deploy PaydaySplitter on Unichain Sepolia =="
 SPLITTER_BYTECODE=$(jq -r '.bytecode.object' out/PaydaySplitter.sol/PaydaySplitter.json)
 SPLITTER_ARGS=$(cast abi-encode "constructor(address)" "$CALLBACK_PROXY")
-SPLITTER_TX=$(cast send --create "${SPLITTER_BYTECODE}${SPLITTER_ARGS:2}" \
-  --rpc-url "$UNI_RPC" --private-key "$DEPLOYER_PK" --json)
+SPLITTER_TX=$(cast send --rpc-url "$UNI_RPC" --private-key "$DEPLOYER_PK" --json \
+  --create "${SPLITTER_BYTECODE}${SPLITTER_ARGS:2}")
 SPLITTER=$(echo "$SPLITTER_TX" | jq -r '.contractAddress')
 echo "PaydaySplitter: $SPLITTER"
 echo "deploy tx: $(echo "$SPLITTER_TX" | jq -r '.transactionHash')"
@@ -50,8 +50,8 @@ echo "== 2. Deploy PaydayReactive on Lasna (funded with 2 lREACT) =="
 REACTIVE_BYTECODE=$(jq -r '.bytecode.object' out/PaydayReactive.sol/PaydayReactive.json)
 REACTIVE_ARGS=$(cast abi-encode "constructor(uint256,address,uint256,uint256,address,uint64,uint256)" \
   "$UNI_CHAIN" "$SPLITTER" "$TOPIC0" "$UNI_CHAIN" "$SPLITTER" "$CALLBACK_GAS_LIMIT" "$MIN_PAYDAY_WEI")
-REACTIVE_TX=$(cast send --create "${REACTIVE_BYTECODE}${REACTIVE_ARGS:2}" \
-  --value 2ether --rpc-url "$LASNA_RPC" --private-key "$DEPLOYER_PK" --json)
+REACTIVE_TX=$(cast send --value 2ether --rpc-url "$LASNA_RPC" --private-key "$DEPLOYER_PK" --json \
+  --create "${REACTIVE_BYTECODE}${REACTIVE_ARGS:2}")
 REACTIVE=$(echo "$REACTIVE_TX" | jq -r '.contractAddress')
 echo "PaydayReactive: $REACTIVE"
 echo "deploy tx: $(echo "$REACTIVE_TX" | jq -r '.transactionHash')"
@@ -60,8 +60,12 @@ echo "== 3. Wire splitter -> reactive =="
 cast send "$SPLITTER" "setReactive(address)" "$REACTIVE" \
   --rpc-url "$UNI_RPC" --private-key "$DEPLOYER_PK" --json | jq -r '.transactionHash'
 
-echo "== 4. Fund splitter with 0.02 ETH (callback-gas float, destination side) =="
-cast send "$SPLITTER" --value 0.02ether \
+echo "== 4. Fund splitter with 0.01 ETH (callback-gas float, destination side) =="
+cast send "$SPLITTER" --value 0.01ether \
+  --rpc-url "$UNI_RPC" --private-key "$DEPLOYER_PK" --json | jq -r '.transactionHash'
+
+echo "== 5. depositTo splitter on callback proxy (reserves pay callback fees; direct balance alone leaves debt) =="
+cast send "$CALLBACK_PROXY" "depositTo(address)" "$SPLITTER" --value 0.005ether \
   --rpc-url "$UNI_RPC" --private-key "$DEPLOYER_PK" --json | jq -r '.transactionHash'
 
 cat > deployments.json <<EOF

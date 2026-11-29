@@ -38,13 +38,13 @@ echo "== 2. payday($AMOUNT ETH) =="
 PAYDAY_TX=$(cast send "$SPLITTER" "payday()" --value "${AMOUNT}ether" \
   --rpc-url "$UNI_RPC" --private-key "$DEPLOYER_PK" --json | jq -r '.transactionHash')
 echo "payday tx: $PAYDAY_TX"
-PAYDAY_BLOCK=$(cast tx "$PAYDAY_TX" --rpc-url "$UNI_RPC" --json | jq -r '.blockNumber')
+PAYDAY_BLOCK=$(cast receipt "$PAYDAY_TX" --rpc-url "$UNI_RPC" --json | jq -r '.blockNumber')
 
 echo "== 3. Wait for reactive + callback (poll up to 5 min) =="
 SPLIT_TX=""
 for i in $(seq 1 60); do
-  SPLITS=$(cast call "$SPLITTER" "totalSplits()" --rpc-url "$UNI_RPC")
-  REQ=$(cast call "$REACTIVE" "splitsRequested()" --rpc-url "$LASNA_RPC")
+  SPLITS=$(cast call "$SPLITTER" "totalSplits()" --rpc-url "$UNI_RPC" | cast to-dec)
+  REQ=$(cast call "$REACTIVE" "splitsRequested()" --rpc-url "$LASNA_RPC" | cast to-dec)
   echo "  t+${i}x5s splitsRequested=$REQ totalSplits=$SPLITS"
   if [ "$SPLITS" != "0" ]; then break; fi
   sleep 5
