@@ -1,5 +1,8 @@
 # Payday Splitter — Reactive Omni Buildathon
 
+**Docs:** [FAQ](FAQ.md) · [AGENTS.md](AGENTS.md) · [CHANGELOG](CHANGELOG.md)
+
+
 > **Set It and Forget It track.** Payday comes in, your money splits itself —
 > no bot, no keeper, no app to open. A Reactive contract on Reactive Lasna
 > watches for your payday on Unichain Sepolia and splits every deposit into
