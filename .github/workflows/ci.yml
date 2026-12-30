@@ -13,3 +13,5 @@ jobs:
           test -s src/PaydayReactive.sol
           test -s foundry.toml
           grep -q 'contract' src/PaydaySplitter.sol
+      - name: Repository smoke check
+        run: python3 tests/smoke.py
